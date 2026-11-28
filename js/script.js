@@ -18,10 +18,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
     //déconnexion
-    logoutBtn.addEventListener("click", () => {
-        localStorage.removeItem("estConnecte");
-        orderBtn.style.display = "none";
-        logoutBtn.style.display = "none";
-        authBtn.style.display = "inline-block";
+    if(logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+            localStorage.removeItem("estConnecte");
+            orderBtn.style.display = "none";
+            logoutBtn.style.display = "none";
+            authBtn.style.display = "inline-block";
+        })
+    }
+    
+    //creation de compte
+    document.getElementById("create-accountBtn").addEventListener("click", () => {
+        document.getElementById("signup-display").style.display = "none";
+        document.getElementById("signup-success").style.display = "flex";
     })
 });

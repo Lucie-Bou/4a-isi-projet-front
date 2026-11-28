@@ -33,7 +33,7 @@ body {
     padding: 10px;
 }
 
-h3{
+h2, h3, strong{
     color:var(--primary);
 }
 
@@ -53,7 +53,7 @@ a {
     font-size: 90%;
 }
 
-#orderBtn, #logoutBtn {
+#orderBtn, #logoutBtn, #signup-success {
     display: none;
 }
 
@@ -104,7 +104,7 @@ a {
         display : flex;
         align-items: center;
     }
-    
+
     #menus {
         display: none;
     }

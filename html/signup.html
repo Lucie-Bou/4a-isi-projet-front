@@ -7,14 +7,19 @@
         <title>Pol-eat-heck</title>
     </head>
     <body>
-        <div class="auth">
+        <div id="signup-display" class="auth">
             <h3>Créer un compte</h3>
             <label>Nom d'utilisateur</label>
             <input type="text" id="usernameSign">
-            <p>Un mot de passe généré aléatoirement va vous être fourni, il est conseiller de le changer.</p>
-            <button>Créer le compte</button>
+            <p>Un mot de passe généré aléatoirement va vous être fourni.</p>
+            <button id="create-accountBtn">Créer le compte</button>
             <a href="auth.html">Retour</a>
         </div>
-        
+        <div id="signup-success" class="auth">
+            <h2>Compte créé !</h2>
+            <p>Votre mot de passe est : <strong>password</strong> <br> Il est conseillé de le changer après votre première connection.</p>
+            <a href="auth.html">Se connecter</a>
+        </div>
+        <script src="../js/script.js"></script>
     </body>
 </html>
