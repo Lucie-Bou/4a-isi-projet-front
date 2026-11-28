@@ -44,4 +44,23 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("order-success").style.display = "flex";
         })
     }
+
+    //changement d'onglet
+    const tabs = document.getElementById("tabs");
+    if(tabs) {
+        const products = document.getElementById("products");
+        const menus = document.getElementById("menus");
+        function selectView(n) {
+            if(n === 1) {
+                products.style.display = "flex";
+                menus.style.display = "none";
+            }
+            else if(n === 2) {
+                menus.style.display = "flex";
+                products.style.display = "none";
+            }
+        }
+        document.getElementById("products-tab").addEventListener("click", () => selectView(1));
+        document.getElementById("menus-tab").addEventListener("click", () => selectView(2));
+    }
 });
