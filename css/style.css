@@ -53,7 +53,7 @@ a {
     font-size: 90%;
 }
 
-#orderBtn, #logoutBtn, #signup-success {
+#orderBtn, #logoutBtn, #signup-success, #order-success {
     display: none;
 }
 

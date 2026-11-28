@@ -28,8 +28,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     //creation de compte
-    document.getElementById("create-accountBtn").addEventListener("click", () => {
-        document.getElementById("signup-display").style.display = "none";
-        document.getElementById("signup-success").style.display = "flex";
-    })
+    const createAccountBtn = document.getElementById("create-accountBtn");
+    if(createAccountBtn) {
+        createAccountBtn.addEventListener("click", () => {
+            document.getElementById("signup-display").style.display = "none";
+            document.getElementById("signup-success").style.display = "flex";
+        })
+    }
+
+    //envoi d'une commande
+    const confirmOrderBtn = document.getElementById("confirm-orderBtn");
+    if(confirmOrderBtn) {
+        confirmOrderBtn.addEventListener("click", () => {
+            document.getElementById("order-display").style.display = "none";
+            document.getElementById("order-success").style.display = "flex";
+        })
+    }
 });
