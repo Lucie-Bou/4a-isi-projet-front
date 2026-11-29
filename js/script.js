@@ -1,9 +1,42 @@
+const url = "http://127.0.0.1:8000";
+
 document.addEventListener("DOMContentLoaded", () => {
     // vérifie la présence du bouton "loginBtn" pour savoir sur quel page l'utilisateur se trouve
     const loginBtn = document.getElementById("loginBtn");
     if (loginBtn) {
-        loginBtn.addEventListener("click", () => {
-            localStorage.setItem("estConnecte", "true");    // signale la connexion
+        loginBtn.addEventListener("click", async (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const response = await fetch(`${url}/auth/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                if(!response.ok) {
+                    alert(data.detail || "Erreur lors de la connexion");
+                    return;
+                }
+                localStorage.setItem("token", data.access_token);   //enregistre le token pour les utilisations futures
+                localStorage.setItem("user", JSON.stringify(data.user));
+                localStorage.setItem("isConnected", "true");    // signale la connexion
+                
+                window.location.href = "index.html";
+
+            }catch (error) {
+                console.error("Erreur réseau :", error);
+                alert("Impossible de contacter le serveur.");
+            }
         });
     }
     // idem avec "orderBtn"
@@ -11,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const logoutBtn = document.getElementById("logoutBtn");
     const authBtn = document.getElementById("authBtn");
     if (orderBtn) {
-        if (localStorage.getItem("estConnecte") === "true") {
+        if (localStorage.getItem("isConnected") === "true") {
             orderBtn.style.display = "inline-block";
             logoutBtn.style.display = "inline-block";
             authBtn.style.display = "none";
@@ -20,7 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
     //déconnexion
     if(logoutBtn) {
         logoutBtn.addEventListener("click", () => {
-            localStorage.removeItem("estConnecte");
+            localStorage.removeItem("isConnected");
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
             orderBtn.style.display = "none";
             logoutBtn.style.display = "none";
             authBtn.style.display = "inline-block";
