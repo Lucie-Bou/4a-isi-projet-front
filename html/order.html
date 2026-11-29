@@ -7,28 +7,35 @@
         <title>Pol-eat-heck</title>
     </head>
     <body>
-        <h3>Commander</h3>
-        <div id="tabs">
-            <ul>
-                <li>Produits</li>
-                <li>Menus</li>
-            </ul>
+        <div id="order-display">
+            <h3>Commander</h3>
+            <div id="tabs">
+                <ul>
+                    <li id="products-tab">Produits</li>
+                    <li id="menus-tab">Menus</li>
+                </ul>
+            </div>
+            <div id="tabcontent">
+                <div id="products" class="tabpanel">
+                    <p>Twix</p>
+                    <input type="checkbox" id="product">
+                    <label>Sélectionner</label>
+                </div>
+                <div id="menus" class="tabpanel">
+                    <p>Menu kfet</p>
+                    <input type="checkbox" id="menu">
+                    <label>Sélectionner</label>
+                </div>
+            </div> 
+            <div class="order-buttons">
+                <button id="confirm-orderBtn">Valider</button>
+                <a href="index.html">Retour</a>   
+            </div>
         </div>
-        <div id="tabcontent">
-            <div id="products" class="tabpanel">
-                <p>Twix</p>
-                <input type="checkbox" id="product">
-                <label>Sélectionner</label>
-            </div>
-            <div id="menus" class="tabpanel">
-                <p>Menu kfet</p>
-                <input type="checkbox" id="menu">
-                <label>Sélectionner</label>
-            </div>
-        </div> 
-        <div class="order-buttons">
-            <button>Valider</button>
-            <a href="index.html">Retour</a>   
+        <div id="order-success" class="auth">
+            <h2>Commande envoyée !</h2>
+            <p>Merci d'avoir passé commande, vous pourrez la récupérer à la Kfet au jour et à l'heure sélectionnés.</p>
+            <a href="index.html">Retour</a>
         </div>   
         <script src="../js/script.js"></script>
     </body>
