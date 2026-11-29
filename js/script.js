@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 window.location.href = "index.html";
 
             }catch (error) {
-                console.error("Erreur réseau :", error);
+                console.error(error);
                 alert("Impossible de contacter le serveur.");
             }
         });
@@ -65,10 +65,40 @@ document.addEventListener("DOMContentLoaded", () => {
     //creation de compte
     const createAccountBtn = document.getElementById("create-accountBtn");
     if(createAccountBtn) {
-        createAccountBtn.addEventListener("click", () => {
-            document.getElementById("signup-display").style.display = "none";
-            document.getElementById("signup-success").style.display = "flex";
-        })
+        createAccountBtn.addEventListener("click", async () => {
+            //trim() enlève les espaces au début et à la fin d'une string
+            const nameSign = document.getElementById("usernameSign").value.trim();
+
+            try {
+                const response = await fetch(`${url}/auth/register`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: nameSign
+                    })
+                });
+
+                const data = await response.json();
+                if(!response.ok) {
+                    //"name already taken" (400) : data.detail est une string
+                    // nom trop court/long (422) : data.detail est un array
+                    const errorMessage = Array.isArray(data.detail)
+                        ? data.detail[0].msg
+                        : (data.detail || "Erreur lors de la création du compte");
+                    alert(errorMessage);
+                    return;
+                }
+
+                document.getElementById("generated-password").textContent = data.password;
+                document.getElementById("signup-display").style.display = "none";
+                document.getElementById("signup-success").style.display = "flex";
+            }catch (error) {
+                console.error(error);
+                alert("Impossible de contacter le serveur.");
+            }
+        });
     }
 
     //envoi d'une commande
