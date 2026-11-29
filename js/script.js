@@ -1,3 +1,5 @@
+const { createElement } = require("react");
+
 const url = "http://127.0.0.1:8000";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -127,5 +129,57 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         document.getElementById("products-tab").addEventListener("click", () => selectView(1));
         document.getElementById("menus-tab").addEventListener("click", () => selectView(2));
+
+        //chargement des produits et des menus
+        async function loadCatalog() {
+            try {
+                const resProducts = await fetch(`${url}/products?limit=100`);
+                if(resProducts.ok) {
+                    const result = await resProducts.json();
+                    const activeProducts = result.data.filter(p => !p.is_deleted && p.stock > 0);
+                    products.innerHTML = "";
+                    activeProducts.forEach(product => {
+                        const price = (product.price_cents / 100).toFixed(2);
+                        const item = document.createElement("div");
+                        item.className = "catalog-item";
+                        item.innerHTML = `
+                            <p><strong>${product.name}</strong> - ${price} € (${product.stock} en stock)</p>
+                            <input type="checkbox" id="product-${product.id}" value="${product.id}">
+                            <label for="product-${product.id}">Sélectionner</label>
+                        `;
+                        products.appendChild(item);
+                    });
+                }
+
+                const resMenus = await fetch(`${url}/menus`);
+                if(resMenus.ok) {
+                    const menusList = await resMenus.json();
+                    const activeMenus = menusList.filter(m => m.is_available && !m.is_deleted);
+                    menus.innerHTML = "";
+                    activeMenus.forEach(menu => {
+                        const price = (menu.price_cents / 100).toFixed(2);
+                        const composition = menus.products
+                            .map(p => `${p.quantity}x ${p.name}`)
+                            .join(", ");
+                        const item = document.createElement("div");
+                        item.className = "catalog-item";
+                        item.innerHTML = `
+                            <p>
+                                <strong>${menu.name}</strong> - ${price} € <br>
+                                <small>Contient : ${composition}</small>
+                            </p>
+                            <input type="checkbox" id="menu-${menu.id}" value="${menu.id}">
+                            <label for="menu-${menu.id}">Sélectionner</label>
+                        `;
+                        menus.appendChild(item);
+                    });
+                }
+            }catch (error) {
+                console.error(error);
+                alert("Impossible de charger les produits et menus.");
+            }
+        }
+
+        loadCatalog();
     }
 });

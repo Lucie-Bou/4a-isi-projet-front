@@ -99,13 +99,19 @@ a {
         margin-left: 10px;
         margin-right: 10px;
     }
-
-    div {
-        display : flex;
-        align-items: center;
-    }
-
+    
     #menus {
         display: none;
+    }
+
+    #products, #menus {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .catalog-item {
+        display: flex;
+        align-items: center;
+        margin: 5px 0;
     }
 }
