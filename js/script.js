@@ -104,10 +104,60 @@ document.addEventListener("DOMContentLoaded", () => {
     //envoi d'une commande
     const confirmOrderBtn = document.getElementById("confirm-orderBtn");
     if(confirmOrderBtn) {
-        confirmOrderBtn.addEventListener("click", () => {
-            document.getElementById("order-display").style.display = "none";
-            document.getElementById("order-success").style.display = "flex";
-        })
+        confirmOrderBtn.addEventListener("click", async () => {
+            const retrievalDate = document.getElementById("retrieval-date").value;
+            if(!retrievalDate) {
+                alert("Veuillez sélectionner une date et une heure de récupération.");
+                return;
+            }
+
+            const checkedProducts = document.querySelectorAll('#products input[type="checkbox"]:checked');
+            const choosenProducts = Array.from(checkedProducts).map(checkbox => ({
+                product_id: parseInt(checkbox.value, 10),
+                quantity: 1
+            }));
+
+            const checkedMenus = document.querySelectorAll('#menus input[type="checkbox"]:checked');
+            const choosenMenus = Array.from(checkedMenus).map(checkbox => ({
+                menu_id: parseInt(checkbox.value, 10),
+                quantity: 1
+            }));
+            
+            if(choosenProducts.length === 0 && choosenMenus === 0) {
+                alert("Veuillez sélectionner au moins un produit ou un menu.");
+                return;
+            }
+
+            const token = localStorage.getItem("token");
+            try {
+                const response = await fetch(`${url}/orders`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        retrieval_date: retrievalDate,
+                        products: choosenProducts,
+                        menus: choosenMenus
+                    })
+                });
+                
+                const data = await response.json();
+                if(!response.ok) {
+                    const errorMessage = Array.isArray(data.detail)
+                        ? data.detail[0].msg
+                        : (data.detail || "Erreur lors de l'envoi de la commande");
+                    alert(errorMessage);
+                    return;
+                }
+                document.getElementById("order-display").style.display = "none";
+                document.getElementById("order-success").style.display = "flex";
+            }catch (error) {
+                console.error(error);
+                alert("Impossible de contacter le serveur.");
+            }
+        });
     }
 
     //changement d'onglet
@@ -156,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     menus.innerHTML = "";
                     activeMenus.forEach(menu => {
                         const price = (menu.price_cents / 100).toFixed(2);
-                        const composition = menus.products
+                        const composition = menu.products
                             .map(p => `${p.quantity}x ${p.name}`)
                             .join(", ");
                         const item = document.createElement("div");
