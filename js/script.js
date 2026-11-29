@@ -1,7 +1,7 @@
 const url = "http://127.0.0.1:8000";
 
 document.addEventListener("DOMContentLoaded", () => {
-    // vérifie la présence du bouton "loginBtn" pour savoir sur quel page l'utilisateur se trouve
+    //connexion d'un utilisateur
     const loginBtn = document.getElementById("loginBtn");
     if (loginBtn) {
         loginBtn.addEventListener("click", async (event) => {
@@ -39,7 +39,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-    // idem avec "orderBtn"
+    
+    //affichage de différents boutons après connexion
     const orderBtn = document.getElementById("orderBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const authBtn = document.getElementById("authBtn");
@@ -50,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
             authBtn.style.display = "none";
         }
     }
+
     //déconnexion
     if(logoutBtn) {
         logoutBtn.addEventListener("click", () => {
@@ -181,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
         //chargement des produits et des menus
         async function loadCatalog() {
             try {
-                const resProducts = await fetch(`${url}/products?limit=100`);
+                const resProducts = await fetch(`${url}/products?limit=20`);
                 if(resProducts.ok) {
                     const result = await resProducts.json();
                     const activeProducts = result.data.filter(p => !p.is_deleted && p.stock > 0);
@@ -191,10 +193,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         const item = document.createElement("div");
                         item.className = "catalog-item";
                         item.innerHTML = `
-                            <p><strong>${product.name}</strong> - ${price} € (${product.stock} en stock)</p>
-                            <input type="checkbox" id="product-${product.id}" value="${product.id}">
-                            <label for="product-${product.id}">Sélectionner</label>
-                        `;
+                            <p><strong>${product.name}</strong> - ${price} € (${product.stock} en stock)</p>`;
+                        const confirmOrderBtn = document.getElementById("confirm-orderBtn");
+                        if(confirmOrderBtn) {
+                            item.insertAdjacentHTML("beforeend", `
+                                <input type="checkbox" id="product-${product.id}" value="${product.id}">
+                                <label for="product-${product.id}">Sélectionner</label>
+                            `)
+                        }
                         products.appendChild(item);
                     });
                 }
@@ -215,10 +221,13 @@ document.addEventListener("DOMContentLoaded", () => {
                             <p>
                                 <strong>${menu.name}</strong> - ${price} € <br>
                                 <small>Contient : ${composition}</small>
-                            </p>
-                            <input type="checkbox" id="menu-${menu.id}" value="${menu.id}">
-                            <label for="menu-${menu.id}">Sélectionner</label>
-                        `;
+                            </p>`;
+                        if(confirmOrderBtn) {
+                            item.insertAdjacentHTML("beforeend", `
+                                <input type="checkbox" id="menu-${menu.id}" value="${menu.id}">
+                                <label for="menu-${menu.id}">Sélectionner</label>
+                            `)
+                        }
                         menus.appendChild(item);
                     });
                 }
