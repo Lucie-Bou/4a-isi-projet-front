@@ -421,6 +421,34 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function updateMenu(menu) {
+            const token = localStorage.getItem("token");
+            const newName = prompt("Nouveau nom (laisser pour conserver) :", menu.name);
+            if (newName === null) return;
+            const newPrice = parseFloat(prompt("Nouveau prix en euros (laisser pour conserver) :", (menu.price_cents / 100).toFixed(2)));
+            if(isNaN(newPrice) || newPrice <= 0) {
+                alert("Prix invalide.");
+                return;
+            }
+
+            const dataModif = {};
+            if(newName.trim().toLowerCase() !== menu.name) dataModif.name = newName.trim();
+            if(Math.round(newPrice * 100) !== menu.price_cents) dataModif.price_cents = Math.round(newPrice * 100);
+            if(Object.keys(dataModif).length === 0) return;
+
+            const response = await fetch(`${url}/menus/${menu.id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(dataModif)
+            });
+
+            if(!response.ok) {
+                const data = await response.json();
+                showApiError(data, "Erreur lors de la modification du menu.");
+                return;
+            }
             loadCatalog();
         }
 
