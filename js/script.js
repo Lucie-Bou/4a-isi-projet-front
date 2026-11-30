@@ -320,6 +320,40 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function updateProduct(product) {
+            const token = localStorage.getItem("token");
+            const newName = prompt("Nouveau nom (laisser pour conserver) :", product.name);
+            if (newName === null) return;
+            const newPrice = parseFloat(prompt("Nouveau prix en euros (laisser pour conserver) :", (product.price_cents / 100).toFixed(2)));
+            if(isNaN(newPrice) || newPrice <= 0) {
+                alert("Prix invalide.");
+                return;
+            }
+            const newStock = parseInt(prompt(`Changer le stock (stock actuel : ${product.stock}), ex: +5 ou -5: `, product.stock));
+            if(isNaN(newStock)) {
+                alert("Stock invalide.");
+                return;
+            }
+
+            const dataModif = {};
+            if(newName.trim().toLowerCase() !== product.name) dataModif.name = newName.trim();
+            if(Math.round(newPrice * 100) !== product.price_cents) dataModif.price_cents = Math.round(newPrice * 100);
+            if(newStock !== product.stock) dataModif.stock_change = newStock;
+            if(Object.keys(dataModif).length === 0) return;
+
+            const response = await fetch(`${url}/products/${product.id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(dataModif)
+            });
+
+            if(!response.ok) {
+                const data = await response.json();
+                showApiError(data, "Erreur lors de la modification du produit.");
+                return;
+            }
             loadCatalog();
         }
 
