@@ -198,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
         //chargement des produits et des menus
         async function loadCatalog() {
             try {
-                const resProducts = await fetch(`${url}/products?limit=20`);
+                const resProducts = await fetch(`${url}/products?limit=100`);
                 if(resProducts.ok) {
                     const result = await resProducts.json();
                     const activeProducts = confirmChangeBtn
@@ -306,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
                 body: JSON.stringify({
                     name: name.trim(),
-                    price_cents: Math.round(priceEuros * 100),
+                    price_cents: Math.round(price * 100),
                     stock: stock
                 })
             });
@@ -324,6 +324,21 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function deleteProduct(productId, productName) {
+            if(!confirm(`Supprimer le produit "${productName}" ?`)) return;
+            const token = localStorage.getItem("token");
+
+            const response = await fetch(`${url}/products/${productId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            if(!response.ok) {
+                const data = await response.json();
+                showApiError(data, "Erreur lors de la suppression du produit.");
+                return;
+            }
             loadCatalog();
         }
 
@@ -336,6 +351,21 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function deleteMenu(menuId, menuName) {
+            if(!confirm(`Supprimer le menu "${menuName}" ?`)) return;
+            const token = localStorage.getItem("token");
+
+            const response = await fetch(`${url}/menus/${menuId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            if(!response.ok) {
+                const data = await response.json();
+                showApiError(data, "Erreur lors de la suppression du menu.");
+                return;
+            }
             loadCatalog();
         }
 
