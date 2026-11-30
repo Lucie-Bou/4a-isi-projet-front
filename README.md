@@ -1,6 +1,6 @@
 # Pol-eat-heck — Front-end (`4a-isi-projet-front`)
 
-Front-end développé en **HTML**, **CSS**, **JavaScript** pour un applicatif Web de la gestion de la cafétéria.
+Front-end développé en **HTML**, **CSS**, **JavaScript** pour un applicatif Web de la gestion de la cafétéria. Utilisation de l'API **Fetch** pour effectuer des requêtes asynchrones vers le back-end.
 
 ## Équipe & Collaborateurs
 
