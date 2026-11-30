@@ -343,6 +343,46 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         async function addMenu() {
+            const token = localStorage.getItem("token");
+            const name = prompt("Nom du nouveau menu :");
+            if(!name) return;
+            const price = parseFloat(prompt("Prix en euros (utilisez un point à la place de la virgule) :"));
+            if(isNaN(price) || price <= 0) {
+                alert("Prix invalide.");
+                return;
+            }
+            const items = prompt("Produits inclus (format id:quantité séparés par des virgules, ex: 1:1, 2:1) :");
+            if(!items) return;
+            const menuProducts = items.split(",").map(item => {
+                const [idStr, qtyStr] = item.split(":");
+                return {
+                    product_id: parseInt(idStr.trim()),
+                    quantity: parseInt((qtyStr || "1").trim())
+                };
+            }).filter(prod => !isNaN(prod.product_id) && prod.quantity > 0);
+            if(menuProducts.length === 0) {
+                alert("Format des produits invalide.");
+                return;
+            }
+
+            const response = await fetch(`${url}/menus`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    name: name.trim(),
+                    price_cents: Math.round(price * 100),
+                    products: menuProducts
+                })
+            });
+
+            if(!response.ok) {
+                const data = await response.json();
+                showApiError(data, "Erreur lors de l'ajout du menu.");
+                return;
+            }
             loadCatalog();
         }
 
