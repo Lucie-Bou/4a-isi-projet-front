@@ -31,6 +31,10 @@ body {
     flex-direction: column;
     align-items: center;
     padding: 10px;
+
+    label {
+        margin: 10px;
+    }
 }
 
 h2, h3, strong{
@@ -61,7 +65,7 @@ a {
     background-color: rgb(117, 168, 219);
 }
 
-#orderBtn, #logoutBtn, #signup-success, #order-success, #modifyBtn {
+#orderBtn, #logoutBtn, #signup-success, #order-success, #modifyBtn, #passwordBtn, #updatePwd-success {
     display: none;
 }
 

@@ -1,6 +1,15 @@
 const url = "http://127.0.0.1:8000";
 
 document.addEventListener("DOMContentLoaded", () => {
+
+    //afficher les erreurs FastAPI
+    function showApiError(data, fallbackMsg) {
+        const msg = Array.isArray(data.detail)
+            ? data.detail[0].msg
+            : (data.detail || fallbackMsg);
+        alert(msg);
+    }
+
     //connexion d'un utilisateur
     const loginBtn = document.getElementById("loginBtn");
     if (loginBtn) {
@@ -44,11 +53,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const orderBtn = document.getElementById("orderBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const authBtn = document.getElementById("authBtn");
+    const passwordBtn = document.getElementById("passwordBtn");
     if (orderBtn) {
         if (localStorage.getItem("isConnected") === "true") {
             orderBtn.style.display = "inline-block";
             logoutBtn.style.display = "inline-block";
             authBtn.style.display = "none";
+            passwordBtn.style.display = "inline-block";
         }
     }
     const userString = localStorage.getItem("user");
@@ -68,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
             logoutBtn.style.display = "none";
             authBtn.style.display = "inline-block";
             modifyBtn.style.display = "none";
+            passwordBtn.style.display = "none";
         })
     }
     
@@ -103,6 +115,48 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.getElementById("generated-password").textContent = data.password;
                 document.getElementById("signup-display").style.display = "none";
                 document.getElementById("signup-success").style.display = "flex";
+            }catch (error) {
+                console.error(error);
+                alert("Impossible de contacter le serveur.");
+            }
+        });
+    }
+
+    //changement du mot de passe
+    const updatePwdBtn = document.getElementById("update-pwdBtn");
+    if(updatePwdBtn) {
+        updatePwdBtn.addEventListener("click", async () => {
+            const oldPassword = document.getElementById("old-password").value;
+            const newPassword = document.getElementById("new-password").value;
+            const userString = localStorage.getItem("user");
+            const user = userString ? JSON.parse(userString) : null;
+            const token = localStorage.getItem("token");
+
+            try {
+                const response = await fetch(`${url}/users/${user.id}/password`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        old_password: oldPassword,
+                        new_password: newPassword
+                    })
+                });
+
+                if(!response.ok) {
+                    const data = await response.json();
+                    showApiError(data, "Erreur lors de la modification du produit.");
+                    return;
+                }
+
+                localStorage.removeItem("isConnected");
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                document.getElementById("updatePwd-display").style.display = "none";
+                document.getElementById("updatePwd-success").style.display = "flex";
+
             }catch (error) {
                 console.error(error);
                 alert("Impossible de contacter le serveur.");
@@ -187,18 +241,10 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("products-tab").addEventListener("click", () => selectView(1));
         document.getElementById("menus-tab").addEventListener("click", () => selectView(2));
 
-        //afficher les erreurs FastAPI
-        function showApiError(data, fallbackMsg) {
-            const msg = Array.isArray(data.detail)
-                ? data.detail[0].msg
-                : (data.detail || fallbackMsg);
-            alert(msg);
-        }
-
         //chargement des produits et des menus
         async function loadCatalog() {
             try {
-                const resProducts = await fetch(`${url}/products?limit=100`);
+                const resProducts = await fetch(`${url}/products?limit=20`);
                 if(resProducts.ok) {
                     const result = await resProducts.json();
                     const activeProducts = confirmChangeBtn
