@@ -53,7 +53,15 @@ a {
     font-size: 90%;
 }
 
-#orderBtn, #logoutBtn, #signup-success, #order-success {
+.supp {
+    background-color: rgb(243, 68, 68);
+}
+
+.add {
+    background-color: rgb(117, 168, 219);
+}
+
+#orderBtn, #logoutBtn, #signup-success, #order-success, #modifyBtn {
     display: none;
 }
 

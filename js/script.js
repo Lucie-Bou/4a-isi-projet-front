@@ -51,6 +51,12 @@ document.addEventListener("DOMContentLoaded", () => {
             authBtn.style.display = "none";
         }
     }
+    const userString = localStorage.getItem("user");
+    const user = userString ? JSON.parse(userString) : null;
+    const modifyBtn = document.getElementById("modifyBtn");
+    if (user && user.role === "admin" && modifyBtn) {
+        modifyBtn.style.display = "inline-block";
+    }
 
     //déconnexion
     if(logoutBtn) {
@@ -61,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
             orderBtn.style.display = "none";
             logoutBtn.style.display = "none";
             authBtn.style.display = "inline-block";
+            modifyBtn.style.display = "none";
         })
     }
     
@@ -125,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 quantity: 1
             }));
             
-            if(choosenProducts.length === 0 && choosenMenus === 0) {
+            if(choosenProducts.length === 0 && choosenMenus.length === 0) {
                 alert("Veuillez sélectionner au moins un produit ou un menu.");
                 return;
             }
@@ -180,35 +187,60 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("products-tab").addEventListener("click", () => selectView(1));
         document.getElementById("menus-tab").addEventListener("click", () => selectView(2));
 
+        //afficher les erreurs FastAPI
+        function showApiError(data, fallbackMsg) {
+            const msg = Array.isArray(data.detail)
+                ? data.detail[0].msg
+                : (data.detail || fallbackMsg);
+            alert(msg);
+        }
+
         //chargement des produits et des menus
         async function loadCatalog() {
             try {
                 const resProducts = await fetch(`${url}/products?limit=20`);
                 if(resProducts.ok) {
                     const result = await resProducts.json();
-                    const activeProducts = result.data.filter(p => !p.is_deleted && p.stock > 0);
+                    const activeProducts = confirmChangeBtn
+                        ? result.data.filter(p => !p.is_deleted)
+                        : result.data.filter(p => !p.is_deleted && p.stock > 0);
                     products.innerHTML = "";
                     activeProducts.forEach(product => {
                         const price = (product.price_cents / 100).toFixed(2);
                         const item = document.createElement("div");
                         item.className = "catalog-item";
-                        item.innerHTML = `
-                            <p><strong>${product.name}</strong> - ${price} € (${product.stock} en stock)</p>`;
+                        item.innerHTML = `<p><strong>${product.name}</strong> - ${price} € </p>`;
                         const confirmOrderBtn = document.getElementById("confirm-orderBtn");
                         if(confirmOrderBtn) {
                             item.insertAdjacentHTML("beforeend", `
+                                <p>(${product.stock} en stock)</p>
                                 <input type="checkbox" id="product-${product.id}" value="${product.id}">
                                 <label for="product-${product.id}">Sélectionner</label>
                             `)
                         }
+                        const confirmChangeBtn = document.getElementById("confirm-changeBtn");
+                        if(confirmChangeBtn) {
+                            item.insertAdjacentHTML("beforeend", `
+                                <p>(${product.stock} en stock)</p>
+                                <button id="modifProduct-${product.id}">Modifier</button>
+                                <button id="suppProduct-${product.id}" class="supp">Supprimer</button>
+                            `)
+                        }
                         products.appendChild(item);
+
+                        if(confirmChangeBtn) {
+                            document.getElementById(`modifProduct-${product.id}`).addEventListener("click", () => updateProduct(product));
+                            document.getElementById(`suppProduct-${product.id}`).addEventListener("click", () => deleteProduct(product.id, product.name));
+                        }
                     });
                 }
 
                 const resMenus = await fetch(`${url}/menus`);
                 if(resMenus.ok) {
                     const menusList = await resMenus.json();
-                    const activeMenus = menusList.filter(m => m.is_available && !m.is_deleted);
+                    const activeMenus = confirmChangeBtn
+                        ? menusList.filter(m => m.is_available && !m.is_deleted)
+                        : menusList.filter(m => m.is_available && !m.is_deleted);
                     menus.innerHTML = "";
                     activeMenus.forEach(menu => {
                         const price = (menu.price_cents / 100).toFixed(2);
@@ -228,13 +260,89 @@ document.addEventListener("DOMContentLoaded", () => {
                                 <label for="menu-${menu.id}">Sélectionner</label>
                             `)
                         }
+                        const confirmChangeBtn = document.getElementById("confirm-changeBtn");
+                        if(confirmChangeBtn) {
+                            item.insertAdjacentHTML("beforeend", `
+                                <button id="modifMenu-${menu.id}">Modifier</button>
+                                <button id="suppMenu-${menu.id}" class="supp">Supprimer</button>
+                            `)
+                        }
                         menus.appendChild(item);
+
+                        if(confirmChangeBtn) {
+                            document.getElementById(`modifMenu-${menu.id}`).addEventListener("click", () => updateMenu(menu));
+                            document.getElementById(`suppMenu-${menu.id}`).addEventListener("click", () => deleteMenu(menu.id, menu.name));
+                        }
                     });
                 }
             }catch (error) {
                 console.error(error);
                 alert("Impossible de charger les produits et menus.");
             }
+        }
+
+        //fonctions admin
+
+        async function addProduct() {
+            const token = localStorage.getItem("token");
+            const name = prompt("Nom du nouveau produit :");
+            if(!name) return;
+            const price = parseFloat(prompt("Prix en euros (utilisez un point à la place de la virgule) :"));
+            if(isNaN(price) || price <= 0) {
+                alert("Prix invalide.");
+                return;
+            }
+            const stock = parseInt(prompt("Stock initial :"));
+            if(isNaN(stock) || stock < 0) {
+                alert("Stock invalide.");
+                return;
+            }
+
+            const response = await fetch(`${url}/products`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    name: name.trim(),
+                    price_cents: Math.round(priceEuros * 100),
+                    stock: stock
+                })
+            });
+
+            if(!response.ok) {
+                const data = await response.json();
+                showApiError(data, "Erreur lors de l'ajout du produit.");
+                return;
+            }
+            loadCatalog();
+        }
+
+        async function updateProduct(product) {
+            loadCatalog();
+        }
+
+        async function deleteProduct(productId, productName) {
+            loadCatalog();
+        }
+
+        async function addMenu() {
+            loadCatalog();
+        }
+
+        async function updateMenu(menu) {
+            loadCatalog();
+        }
+
+        async function deleteMenu(menuId, menuName) {
+            loadCatalog();
+        }
+
+        const confirmChangeBtn = document.getElementById("confirm-changeBtn");
+        if (confirmChangeBtn) {
+            document.getElementById("add-product").addEventListener("click", addProduct);
+            document.getElementById("add-menu").addEventListener("click", addMenu);
         }
 
         loadCatalog();
